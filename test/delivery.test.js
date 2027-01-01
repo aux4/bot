@@ -28,3 +28,9 @@ test("progress reactions require opt-in and never react to a reaction", async ()
   await statusReaction(send, "slack", event, bot, "remove", "eyes");
   assert.deepEqual(calls,[{action:"remove", emoji:"eyes"}]);
 });
+
+test("generated files cannot change the reaction destination", () => {
+  const reply = parseReply("```file:demo.txt\n[react:love]\n```", {allowReactions:true,allowFileReplies:true}, {messageId:"m"});
+  assert.equal(reply.files[0].content,"[react:love]\n");
+  assert.equal(reply.reaction,undefined);
+});
