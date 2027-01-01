@@ -16,3 +16,15 @@ test("only opted-in, current-message actions and inline files", () => {
   assert.equal(parseReply(input,opts,{messageId:"x",reaction:{}}).reaction,undefined);
   assert.equal(parseReply(input.replace("query.sql","../file.sql"),opts,{}).files.length,0);
 });
+
+import { statusReaction } from "../lib/delivery.js";
+test("progress reactions require opt-in and never react to a reaction", async () => {
+  const calls = [];
+  const send = async (channel, command, input) => calls.push(input.formatted.reaction);
+  const event = { messageId: "m", chatId: "c" };
+  const bot = { allowReactions: true, progressReactions: true };
+  await statusReaction(send, "slack", event, {allowReactions:true}, "add", "eyes");
+  await statusReaction(send, "slack", {...event, reaction:{}}, bot, "add", "eyes");
+  await statusReaction(send, "slack", event, bot, "remove", "eyes");
+  assert.deepEqual(calls,[{action:"remove", emoji:"eyes"}]);
+});
