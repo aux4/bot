@@ -524,3 +524,9 @@ Provider `format` receives `{markdown,event,bot}`; `send` additionally receives
 `event` and the complete `formatted` result. Treat delivery metadata as private.
 
 Normalized sender profiles may include a stable opaque 64-hex participant `id` alongside the display name. The worker forwards only those fields to the brain; the profile grants no authenticated principal, role or permission.
+
+### Channel delivery metadata
+
+Synchronous workers pass JSON in `AUX4BOT_DELIVERY` with a scoped sender profile, optional provider messageId, replyTo and reaction (action, emoji and target messageId). Treat these values as data. The signed provider event determines routing. The worker keeps downloaded paths in `AUX4BOT_FILES`.
+
+Enable `allowFileReplies` for compatible adapters to extract up to five generated UTF-8 blocks starting with three backticks and `file:name.ext` and ending with three backticks on a separate line (1 MiB total). Enable `allowReactions` for first-line `[react:like]` or `[unreact:like]` actions on the triggering message. The send hook receives formatted.files and formatted.reaction. Reactions cannot target arbitrary IDs or trigger another reaction. Leave both options off for text-only plugins.
